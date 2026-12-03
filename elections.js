@@ -13,11 +13,12 @@ const districtOnly = (race) => ['lowland', 'highland'].includes(race);
 const markerLabels = { '◎': '當選', '●': '婦女應當選', '-': '受婦女名額排擠', '?': '同票待抽籤', '＜': '未達最低當選票數', '': '未當選' };
 
 function raceLayers(race) {
+  const partyLayers = [['party-lead', '各里最高票類別'], ['party-votes', '指定類別得票數']];
   const byRace = {
-    mayor: [['margin', '鎮長票差'], ['votes', '蔡文益得票數'], ['share', '蔡文益得票率'], ['turnout', '鎮長投票率']],
-    council: [['candidate-votes', '候選人得票數'], ['candidate-share', '候選人得票率'], ['contest-turnout', '議員投票率']],
-    representative: [['district', '代表選區'], ['candidate-votes', '候選人得票數'], ['candidate-share', '候選人得票率'], ['contest-turnout', '代表投票率']],
-    chief: [['chief-votes', '當選里長得票數'], ['chief-share', '當選里長得票率'], ['contest-turnout', '里長投票率']],
+    mayor: [...partyLayers, ['margin', '鎮長票差'], ['votes', '蔡文益得票數'], ['share', '蔡文益得票率'], ['turnout', '鎮長投票率']],
+    council: [...partyLayers, ['candidate-votes', '候選人得票數'], ['candidate-share', '候選人得票率'], ['contest-turnout', '議員投票率']],
+    representative: [['district', '代表選區'], ...partyLayers, ['candidate-votes', '候選人得票數'], ['candidate-share', '候選人得票率'], ['contest-turnout', '代表投票率']],
+    chief: [['chief-votes', '當選里長得票數'], ...partyLayers, ['chief-share', '當選里長得票率'], ['contest-turnout', '里長投票率']],
     lowland: [['summary', '行政里界（票數採全區及鎮級）']],
     highland: [['summary', '行政里界（票數採全區及鎮級）']]
   };
@@ -58,8 +59,7 @@ function alternateTopic(data, race, layer, chosen) {
   const officeMetric = (title, metric, rate = false) => ({
     title, metric, show: rate ? percent : number,
     unit: rate ? undefined : '票',
-    cuts: rate ? [0, .249999, .499999, .749999] : [0, 99, 249, 499],
-    marks: rate ? ['0%', '>0–<25%', '25–<50%', '50–<75%', '≥75%'] : ['0', '1–99', '100–249', '250–499', '≥500']
+    ...(rate ? shareBins : voteBins)
   });
   if (layer === 'district') {
     return {
@@ -78,10 +78,16 @@ function alternateTopic(data, race, layer, chosen) {
   }
   if (layer === 'chief-votes' || layer === 'chief-share') {
     const rate = layer === 'chief-share';
-    return officeMetric(rate ? '各里當選人得票率' : '各里當選人得票數', (row) => {
-      const winner = district(row)?.candidates.find(elected);
-      return rate ? ratio(winner?.votes, localStat(row)?.valid) : winner?.votes;
-    }, rate);
+    const winner = (row) => district(row)?.candidates.find(elected);
+    const ramp = (party) => rate ? shareRamp(party) : partyStyle(party).colors;
+    const metric = officeMetric(rate ? '各里當選人得票率' : '各里當選人得票數', (row) =>
+      rate ? ratio(winner(row)?.votes, localStat(row)?.valid) : winner(row)?.votes, rate);
+    const parties = new Set(data[race].map((region) => region.candidates.find(elected)?.party));
+    return {
+      ...metric,
+      color: (row, value) => colorBin(value, metric.cuts, ramp(winner(row).party)),
+      legend: [...parties].map((party) => ({ label: partyStyle(party).label, colors: ramp(party) }))
+    };
   }
   const selection = candidateSelection(data, race, chosen);
   const rate = layer === 'candidate-share';
@@ -90,6 +96,7 @@ function alternateTopic(data, race, layer, chosen) {
       const votes = selection.district?.villages?.[row.code]?.votes?.[selection.candidate?.number];
       return rate ? ratio(votes, localStat(row)?.valid) : votes;
     }, rate),
+    palette: rate ? shareRamp(selection.candidate?.party) : partyStyle(selection.candidate?.party).colors,
     availability: (row) => !district(row) ? '無此選區' :
       district(row).id !== selection.district?.id ? '候選人未在該區參選' : '尚缺資料'
   };
@@ -134,7 +141,7 @@ function candidateTable(region, local, chosen) {
         : `<td>${total}</td><td>${percent(person.share / 100)}</td>`;
     const name = `${person.number} 號 ${person.name}`;
     return `<tr${chosen === `${region.id}:${person.number}` ? ' class="selected-candidate"' : ''}>
-      <td><strong>${escapeText(name)}</strong><span class="party">${escapeText(person.party)}</span></td>
+      <td><strong>${escapeText(name)}</strong><span class="party" title="${escapeText(person.party)}">${partyBadge(person.party)}</span></td>
       <td class="marker">${markerLabels[person.mark]}</td>${cell}</tr>`;
   }).join('');
   return electionTable(headers, body, region.label + '候選人結果，可橫向捲動');
@@ -191,7 +198,7 @@ function alternateAnalysis(data, race, rows, chosen) {
   const best = entries.filter((row) => row.count != null).slice(0, 10);
   const max = Math.max(1, best[0]?.count ?? 0);
   const rankList = best.map((row) => `<li><button type="button" data-code="${row.code}">
-    <strong>${escapeText(row.name)}</strong><span class="rank-track" aria-hidden="true"><span style="width:${100 * row.count / max}%"></span></span>
+    <strong>${escapeText(row.name)}</strong><span class="rank-track" aria-hidden="true" style="--party-color:${partyInk(candidate.party)}"><span style="width:${100 * row.count / max}%"></span></span>
     <strong>${number(row.count)} 票</strong></button></li>`).join('');
   const comparison = entries.map((row) => `<tr><td>${pick(row)}</td><td>${number(row.count)}</td>
     <td>${percent(ratio(row.count, row.stats?.valid))}</td><td>${percent(ratio(row.stats?.ballots, row.stats?.electors))}</td></tr>`).join('');

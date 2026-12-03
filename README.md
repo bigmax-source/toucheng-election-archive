@@ -1,10 +1,10 @@
-# 頭城24里互動式選舉地圖 V10.1
+# 頭城24里互動式選舉地圖 V10.2
 
 適用於 [bigmax-source/toucheng-election-archive](https://github.com/bigmax-source/toucheng-election-archive) 的 GitHub Pages 專案路徑。資料核對日期為 2026-12-04，選舉投票日為 2026-11-28。
 
 ## 替換網站
 
-1. 解壓縮 ZIP。解壓後第一層會看到 `index.html`、`styles.css`、`atlas.js`、`elections.js`、JSON／GeoJSON、`vendor/`、`history/`、`.nojekyll` 與本說明。
+1. 解壓縮 ZIP。解壓後第一層會看到 `index.html`、`styles.css`、`atlas.js`、`elections.js`、`party-colors.js`、JSON／GeoJSON、`vendor/`、`history/`、`.nojekyll` 與本說明。
 2. 在 GitHub repository 的 **Settings → Pages → Build and deployment** 查看發布來源，沿用現有設定。現有 `main` 分支根目錄的 `index.html` 與當前線上首頁內容一致。若 Pages 顯示 `main / (root)`，上傳至 `main` 根目錄。若設為 `/docs`，則放在該分支的 `docs/`。若由 GitHub Actions 部署，把檔案放入該工作流程原本發布的網站目錄。
 3. 上傳**解壓後的檔案和資料夾**，維持資料夾結構，讓新版 `index.html` 覆蓋發布目錄中的舊首頁。可以在目標目錄選 **Add file → Upload files**，或使用 GitHub Desktop 複製檔案後提交。已有的 `.gitattributes` 及其他設定可保留。
 4. GitHub Pages 完成部署後，開啟 [原網站首頁](https://bigmax-source.github.io/toucheng-election-archive/)。首頁導覽的「歷屆比較」會開啟 `history/index.html`，這是既有 2018–2026 歷史頁的完整快照（原始提交 `4ae0e07`）。
@@ -14,6 +14,11 @@
 ## 本機試用
 
 把解壓後的網站檔放入名為 `toucheng-election-archive` 的資料夾，在上一層執行 `python -m http.server 8000`，瀏覽 [http://localhost:8000/toucheng-election-archive/](http://localhost:8000/toucheng-election-archive/)。網站為靜態網頁，資料檔由 HTTP 載入。
+
+## 地圖配色
+
+- 國民黨用藍色、民進黨用綠色、無黨籍用紫色，親民黨用橘色，其他政黨用藍綠色。票數圖層使用相同票數分級，票越多顏色越深。得票率圖層另依百分比標示。灰色表示缺資料或無相應候選人，依圖例判讀。
+- 「各里最高票類別」依該里政黨或無黨籍合計票數選擇色系，票數相同時標示並列。「指定類別得票數」切換要查看的政黨或無黨籍。無黨籍合併只用於票數統計。原住民選區維持官方鎮級及選區合計。
 
 ## 資料與校對
 
