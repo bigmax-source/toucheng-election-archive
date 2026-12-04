@@ -23,8 +23,13 @@ const topics = {
 
 const escapeText = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const rowId = (element) => element.closest('button[data-code]')?.dataset.code;
-const unsignedAgeNames = ['0–14 歲', '15–64 歲', '65 歲以上'];
-const ageRanges = [[0, 15], [15, 65], [65, 101]];
+const votingAge = 20;
+const ageRanges = [
+  ['0–19 歲', 0, votingAge],
+  ['20–39 歲', votingAge, 40],
+  ['40–64 歲', 40, 65],
+  ['65 歲以上', 65]
+];
 const rank = (list, key) => [...list].sort((a, b) => (b[key] ?? -Infinity) - (a[key] ?? -Infinity) || a.code.localeCompare(b.code));
 const dataUrl = (file) => fetch(file).then((response) => {
   if (!response.ok) throw new Error(file);
@@ -52,9 +57,10 @@ function prepareRows(boundaries, population, election) {
 }
 
 function populationDetails(row) {
-  const groups = ageRanges.map(([start, end], index) => {
+  const age20Plus = sum(row.ages.slice(votingAge));
+  const groups = ageRanges.map(([label, start, end]) => {
     const value = sum(row.ages.slice(start, end));
-    return `<div class="age-band"><span>${unsignedAgeNames[index]}</span><meter min="0" max="${row.total}" value="${value}" aria-label="${unsignedAgeNames[index]} ${number(value)} 人"></meter><strong>${number(value)} 人</strong></div>`;
+    return `<div class="age-band"><span>${label}</span><meter min="0" max="${row.total || 1}" value="${value}" aria-label="${label} ${number(value)} 人"></meter><strong>${number(value)} 人</strong></div>`;
   }).join('');
   const ageTable = [];
   for (let start = 0; start <= 100; start += 5) {
@@ -68,7 +74,10 @@ function populationDetails(row) {
       <div><dt>男性</dt><dd>${number(sum(row.male))} 人</dd></div>
       <div><dt>女性</dt><dd>${number(sum(row.female))} 人</dd></div>
     </dl>
-    <div class="population-ages"><h4>年齡結構</h4>${groups}<p class="detail-note">65 歲以上占 ${percent(row.older)}</p></div>
+    <div class="population-ages"><h4>年齡結構</h4>${groups}
+      <p class="age-total">20 歲以上戶籍人口 <strong>${number(age20Plus)} 人（${percent(ratio(age20Plus, row.total))}）</strong></p>
+      <p class="detail-note">65 歲以上占 ${percent(row.older)}。實際選舉人數見各項開票明細。</p>
+    </div>
     <details class="age-detail"><summary>查看五歲年齡組與性別明細</summary>
       <div class="data-table-wrap" tabindex="0" role="region" aria-label="各年齡組男女戶籍人口">
         <table><thead><tr><th scope="col">年齡</th><th scope="col">男</th><th scope="col">女</th><th scope="col">合計</th></tr></thead><tbody>${ageTable.join('')}</tbody></table>

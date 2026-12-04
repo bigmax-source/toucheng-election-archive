@@ -1,4 +1,4 @@
-# 頭城24里互動式選舉地圖 V10.2
+# 頭城24里互動式選舉地圖 V10.3
 
 適用於 [bigmax-source/toucheng-election-archive](https://github.com/bigmax-source/toucheng-election-archive) 的 GitHub Pages 專案路徑。資料核對日期為 2026-12-04，選舉投票日為 2026-11-28。
 
@@ -22,7 +22,7 @@
 
 ## 資料與校對
 
-- **人口、里界**：沿用 V10.0 核對後的資料。人口為頭城鎮戶政事務所《各村里現住人口數按性別及年齡分》（民國 115 年 10 月底，表號 1222-01-02-3），全鎮 27,897 人。里界為國土測繪中心 115 年 12 月版。來源：[頭城鎮戶政事務所](https://tchhr.e-land.gov.tw/News_Content.aspx?n=4183&s=411839&sms=14338)、[國土測繪中心](https://maps.nlsc.gov.tw/pro/download.jsp)。
+- **人口、里界**：沿用 V10.0 核對後的資料。人口為頭城鎮戶政事務所《各村里現住人口數按性別及年齡分》（民國 115 年 10 月底，表號 1222-01-02-3），全鎮 27,897 人。年齡結構分為 0–19 歲、20–39 歲、40–64 歲、65 歲以上，並列 20 歲以上戶籍人口及占比。實際選舉人數見各項開票明細。里界為國土測繪中心 115 年 12 月版。來源：[頭城鎮戶政事務所](https://tchhr.e-land.gov.tw/News_Content.aspx?n=4183&s=411839&sms=14338)、[國土測繪中心](https://maps.nlsc.gov.tw/pro/download.jsp)。
 - **鎮長**：保留全鎮 32 所加總的 24 里票數、票差、得票率、投票率及蔡文益前十大票倉。來源：[中選會鎮長計票](https://vote.cec.gov.tw/2026-local/zh-TW/TD/10002000400000000.html)、[逐所選舉概況](https://vote.cec.gov.tw/2026-local/zh-TW/SD/10002000400000000.html)。
 - **縣議員第 2 區、鎮民代表 4 區**：逐所候選人票數加總至名冊所屬里，逐一核對候選人全區總票、有效票、無效票、選舉人數與投票數。代表選區另按宜蘭縣選委會公告核對。來源：[縣議員第 2 區](https://vote.cec.gov.tw/2026-local/zh-TW/T1/10002020000000000.html)、[代表選區公告](https://web.cec.gov.tw/ilec/article/63594)、[投開票所名冊](https://web.cec.gov.tw/ilec/article/64288)。頁內提供各區開票連結。
 - **縣議員第 11、12 區**：分別顯示中選會公布的全選區及頭城鎮合計。部分投開票所包含跨里選舉人，逐里票數、得票圖層與票倉待有可區分的來源。來源：[平地原住民第 11 區](https://vote.cec.gov.tw/2026-local/zh-TW/T2/10002110000000000.html)、[山地原住民第 12 區](https://vote.cec.gov.tw/2026-local/zh-TW/T3/10002120000000000.html)。
